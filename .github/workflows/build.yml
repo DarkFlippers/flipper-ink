@@ -1,0 +1,62 @@
+name: Build and check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gallery:
+    name: Ink Gallery
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build with the Unleashed SDK
+        uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        id: build
+        with:
+          app-dir: gallery
+          sdk-index-url: https://up.unleashedflip.com/directory.json
+          sdk-channel: dev
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ink-gallery-${{ steps.build.outputs.suffix }}
+          path: gallery/dist/*.fap
+          if-no-files-found: error
+
+  checks:
+    name: Screens and installer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the installer test reads the release tags
+
+      # Only the display library and its fonts
+      - uses: actions/checkout@v7
+        with:
+          repository: DarkFlippers/unleashed-firmware
+          ref: dev
+          path: firmware
+          sparse-checkout: lib/u8g2
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Render every screen and check its layout
+        run: FW=firmware sh host/build.sh
+
+      - name: Compare with the pictures in the docs
+        run: |
+          pip install -q pillow
+          python host/png.py host/out --check
+
+      - name: Update an app with the installer
+        run: sh tools/test_install.sh
