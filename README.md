@@ -57,6 +57,7 @@ ink_check(canvas, 75, 62, InkGlyphCheck, "CRC ok");
 
 - [Dallas Tester](https://github.com/DarkFlippers/flipper-dallas-tester): the result and "Bus low" screens. The drawing is all in [`dallas_test_draw.c`](https://github.com/DarkFlippers/flipper-dallas-tester/blob/main/dallas_test_draw.c).
 - [Varta](https://github.com/DarkFlippers/varta): the Read and Check Reader results, 16 outcomes on one screen. The drawing is in [`varta_result_draw.c`](https://github.com/DarkFlippers/varta/blob/main/varta_result_draw.c), and [`varta_result_view.c`](https://github.com/DarkFlippers/varta/blob/main/varta_result_view.c) shows how to put it in a `View` and handle the keys.
+- [Sniffer Card](https://github.com/DarkFlippers/super-sniffer-card): the read, UID write and save results. [`sniffer_card_result_draw.c`](https://github.com/DarkFlippers/super-sniffer-card/blob/main/sniffer_card_result_draw.c) draws a verdict or a scrolling list of rows on the same screen.
 
 ## Keys
 
