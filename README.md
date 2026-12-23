@@ -29,6 +29,34 @@ To update, run `git fetch --tags`, check out the new tag and run the installer a
 
 > Read https://github.com/DarkFlippers/flipper-ink/blob/main/AGENTS.md and follow it. Use Ink for the screens this app draws itself.
 
+## Calls
+
+[`ink.h`](ink.h) documents every call. This draws a whole result screen:
+
+```c
+ink_header(canvas, "Dallas Tester", "24 reads");
+ink_reading(canvas, 31, "117", "us tPDL");
+ink_fact(canvas, 2, 41, 72, "Range", "117-117");
+ink_check(canvas, 2, 62, InkGlyphCheck, "Family 01");
+ink_check(canvas, 75, 62, InkGlyphCheck, "CRC ok");
+```
+
+| For | Calls |
+|---|---|
+| Top and bottom of the screen | `ink_header`, `ink_header_adjust`, `ink_keys` |
+| Values | `ink_reading`, `ink_fact`, `ink_gauge`, `ink_trace` |
+| Results and progress | `ink_verdict`, `ink_check`, `ink_busy` |
+| Lists | `ink_list_move`, `ink_row`, `ink_scrollbar` |
+| Hold for a big loss | `ink_hold_set`, `ink_hold_progress`, `ink_keys_hold` |
+| Wiring | `ink_wire`, `ink_wire_all` |
+| Building blocks | `ink_sheet`, `ink_glyph`, `ink_str_fit` |
+
+[`screens.c`](screens.c) has a working example of each pattern with sample data, and [screens](docs/screens.md) shows how they look.
+
+## Apps that use Ink
+
+- [Dallas Tester](https://github.com/DarkFlippers/flipper-dallas-tester): the result and "Bus low" screens. The drawing is all in [`dallas_test_draw.c`](https://github.com/DarkFlippers/flipper-dallas-tester/blob/main/dallas_test_draw.c).
+
 ## Keys
 
 > OK picks and runs. Right agrees to a risk. Left or Back gets you out.
@@ -59,8 +87,6 @@ if(progress >= 1.f) { ink_hold_set(&hold, false, 0); /* delete */ }
 
 - On a Flipper: `ufbt launch` runs Ink Gallery. Up and Down change the screen, OK pauses. On "Delete folder?" hold Right; nothing is deleted.
 - On a PC: `sh host/build.sh` renders every screen with the firmware's own u8g2 and fonts. It fails on text that is cut, overlapping, off screen or over graphics, and stresses the calls with empty and very long text. Needs gcc and a firmware checkout (`FW=`). `python host/png.py host/out` makes a contact sheet, and needs Pillow. For your own app's screens, see "Look at an app's screens on a PC" in `AGENTS.md`.
-
-`screens.c` uses sample data.
 
 ## Versions
 

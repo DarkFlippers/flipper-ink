@@ -1,6 +1,6 @@
 # Ink: instructions for coding agents
 
-Ink is two C files, `ink.c` and `ink.h`, that draw the Flipper Zero screens stock modules don't have. `ink.h` documents every call, `screens.c` has a working example of each pattern, and `docs/screens.md` shows what each one looks like and when to use it.
+Ink is two C files, `ink.c` and `ink.h`, that draw the Flipper Zero screens stock modules don't have. `ink.h` documents every call, `screens.c` has a working example of each pattern, and `docs/screens.md` shows what each one looks like and when to use it. For a real app, see "Apps that use Ink" in `README.md`.
 
 ## Using Ink in an app
 
