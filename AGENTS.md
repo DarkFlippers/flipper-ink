@@ -17,7 +17,7 @@ Ink is two C files, `ink/ink.c` and `ink/ink.h`, that draw the Flipper Zero scre
 - On a risky question use `ink_keys(canvas, "Cancel", NULL, "Delete")`, and ignore OK in the input handler. A menu row still opens with OK, even "Delete".
 - One file or record: press Right. Many files, a folder, a whole card or a permanent chip write: one hold of Right for the whole batch, with `ink_keys_hold` and `InkHold`. Never one hold per file.
 - Ink only draws. A label does nothing until the app handles that key, so every key you draw needs a handler, and Back must work on every screen.
-- In the app's own drawing, keep solid black for keys and the focused row. Show state with `InkGlyphCheck`, `InkGlyphCross` or `InkGlyphUnknown`. A status mark that can't be selected, like a row of chips, may be filled too.
+- In the app's own drawing, keep solid black for keys and the focused row. Show state with `InkGlyphCheck`, `InkGlyphCross` or `InkGlyphUnknown`. A small status label that can't be selected may be filled too.
 - A tab in the header (`ink_header_tab`) names a page that Right opens. Never put a risky action there.
 - One big value per screen. Errors say what to do next.
 - Text is ASCII only: write "deg" and "us". `ink_reading` takes only digits and `. : - +`; put the unit in `unit`.
@@ -61,6 +61,7 @@ Read `CHANGELOG.md` from the app's version (`INK_VERSION` in its `ink.h`) to the
 - A new part needs two real apps that would use it, an example in `gallery/screens.c`, and a stress case in `host/render.c`. Until then it belongs in the app.
 - Only what every app gets goes in `ink/`. The gallery includes it from there (`gallery/ink_sdk.c`), so there is one copy.
 - No allocation, no assets, no state beyond what the caller passes in.
+- After a change in `tools/`, commit it and run `sh tools/test_install.sh`. It needs the `v1.0.0` tag.
 - After a visible change run `python host/png.py host/out --update` and look at the changed pictures in `docs/img`. `--check` must pass before a commit.
 - Every change gets a line in `CHANGELOG.md`. Choose the version by "Versions" in `README.md`, and tag it `v` plus `INK_VERSION`: the installer depends on that. `fap_version` in `gallery/application.fam` takes only major.minor.
 - Don't tag, push or release unless the user asks.

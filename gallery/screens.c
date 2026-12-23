@@ -142,9 +142,10 @@ static void s_list(Canvas* c, uint32_t p) {
     }
     ink_scrollbar(c, &list, count, INK_ROWS);
 }
-// An app's own row icons: 9x9, one bit per pixel, two bytes per row. canvas_draw_icon works too
+// An app's own row icons: 9x9, one bit per pixel, two bytes per row. On a Flipper canvas_draw_icon
+// works too; the PC renderer has only canvas_draw_xbm
 // clang-format off
-static const uint8_t icon_tag[]  = {0x00, 0, 0x7C, 0, 0x82, 0, 0x8D, 1, 0x8D, 1, 0x82, 0, 0x7C, 0, 0x00, 0, 0x00, 0};
+static const uint8_t icon_tag[]  = {0x00, 0, 0xFE, 0, 0x01, 1, 0x0D, 1, 0x0D, 1, 0x01, 1, 0xFE, 0, 0x00, 0, 0x00, 0};
 static const uint8_t icon_scan[] = {0x38, 0, 0x44, 0, 0x82, 0, 0x11, 1, 0x39, 1, 0x11, 1, 0x82, 0, 0x44, 0, 0x38, 0};
 static const uint8_t icon_list[] = {0x00, 0, 0xFD, 1, 0x00, 0, 0x00, 0, 0xFD, 1, 0x00, 0, 0x00, 0, 0xFD, 1, 0x00, 0};
 // clang-format on
@@ -175,17 +176,25 @@ static void s_icons(Canvas* c, uint32_t p) {
 // Rows of another height: ink_focus takes any
 static void s_accounts(Canvas* c, uint32_t p) {
     static const char* const r[][2] = {
-        {"example.com", "alex@example.com"}, {"example.org", "work account"}};
-    ink_header(c, "Passkeys", "2 of 7");
-    for(int32_t i = 0; i < 2; i++) {
-        const int32_t y = INK_BODY_Y + i * 18;
+        {"example.com", "alex@example.com"},
+        {"example.org", "work account"},
+        {"example.net", "alex"}};
+    const uint8_t rows = 2;
+    const int32_t height = 24;
+    InkList list = {0};
+    ink_list_move(&list, p / 8, COUNT_OF(r), rows);
+    char at[12];
+    snprintf(at, sizeof(at), "%u of %u", list.selected + 1, (unsigned)COUNT_OF(r));
+    ink_header(c, "Passkeys", at);
+    for(uint8_t i = 0; i < rows; i++) {
+        const uint16_t n = list.offset + i;
+        const int32_t y = INK_BODY_Y + i * height;
         canvas_set_font(c, FontPrimary);
-        ink_str_fit(c, 4, y + 8, r[i][0], 120);
+        ink_str_fit(c, 4, y + 10, r[n][0], 120);
         canvas_set_font(c, FontSecondary);
-        ink_str_fit(c, 4, y + 16, r[i][1], 120);
-        if((int32_t)(p / 8 % 2) == i) ink_focus(c, 0, y, INK_W, 18);
+        ink_str_fit(c, 4, y + 20, r[n][1], 120);
+        if(n == list.selected) ink_focus(c, 0, y, INK_W, height);
     }
-    ink_footer(c, "PIN is set");
 }
 // A picture of the app's own in place of the badge
 static void s_art(Canvas* c, uint32_t p) {

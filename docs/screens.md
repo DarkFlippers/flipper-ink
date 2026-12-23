@@ -106,9 +106,9 @@ Draw each row in black, then `ink_focus` the selected one. The tab names the pag
 
 **Use it for:** rows with two lines.
 
-`ink_focus` takes any height, here 18 px. Two such rows fit above a footer.
+`ink_focus` takes any height, here 24 px, so two rows fill the body. The header says which of all rows is selected: `ink_scrollbar` is for 12 px rows.
 
-**Calls:** `ink_header`, `ink_str_fit`, `ink_focus`, `ink_footer`
+**Calls:** `ink_header`, `ink_list_move`, `ink_str_fit`, `ink_focus`
 
 ### `art`
 
@@ -206,4 +206,4 @@ Up to eight wires. Optional ones are in brackets.
 
 Draw the screen as usual, then open the sheet over it.
 
-**Calls:** `ink_sheet`
+**Calls:** `ink_fact`, `ink_sheet`, `ink_focus`

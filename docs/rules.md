@@ -35,7 +35,7 @@ One reading or one verdict per screen. The rest are small facts, label on the le
 
 <img src="img/list.png" width="384" alt="One focused row, state shown with marks">
 
-A black box looks like a button. Show state with a check, a cross or a question mark. In Ink the result badge, the header tab and the pins on the wiring map are the only other solid shapes. In your own drawing a status mark that can't be selected, like a row of chips, may be filled too.
+A black box looks like a button. Show state with a check, a cross or a question mark. In Ink the result badge, the header tab and the pins on the wiring map are solid too, and so are bars and graphs. In your own drawing, a small status label that can't be selected may be filled too.
 
 ## Errors say what to do next
 

@@ -217,11 +217,14 @@ static void stress(void) {
             begin("tab");
             ink_header_tab(&C, texts[a], texts[b]);
             expect(pixel(127, 1) == (b > 1), "tab only with a name");
+            expect(tn == (a > 1) + (b > 1), "title and tab");
             begin("footer");
             ink_footer(&C, texts[a]);
             expect(pixel(0, 52) == (a > 1), "rule only with text");
+            expect(tn == (a > 1), "footer text");
             begin("verdict text");
             ink_verdict_text(&C, 60, 40, texts[a], texts[b], texts[a]);
+            expect(tn == 2 * (a > 1) + (b > 1), "all lines");
             for(int x = 100; x < 128; x++)
                 for(int y = 0; y < 64; y++)
                     if(pixel(x, y)) expect(0, "stays in its width");
@@ -433,7 +436,17 @@ static void stress(void) {
     begin("no mark");
     ink_gauge(&C, 0, 20, 128, 0, -1.f);
     expect(!pixel(2, 16), "no mark");
+    // The tab takes at most half the screen, and the title all but a gap of the rest
+    begin("tab room");
+    ink_header_tab(&C, "A very lo", L); // 44 px, just fits
+    expect(shown("A very lo") && pixel(50, 5) && !pixel(49, 5), "title whole, tab half");
+    begin("tab room");
+    ink_header_tab(&C, "Accounts", L); // 45 px
+    expect(!shown("Accounts"), "gap kept");
     allow_cut = 0;
+    begin("verdict text whole");
+    ink_verdict_text(&C, 60, 48, "Overwrite", NULL, NULL);
+    ink_verdict_text(&C, 60, 42, NULL, "Overwrite", "Overwrite");
     begin("keys whole");
     ink_keys(&C, "Back", NULL, "Format card now");
     begin("keys whole");

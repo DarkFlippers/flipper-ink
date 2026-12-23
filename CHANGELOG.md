@@ -11,7 +11,7 @@ For apps that draw parts of their own. Nothing in 1.0.0 changed, so updating is 
 - `ink_header_tab`: a header that names the page Right opens
 - `ink_footer`: one line under a rule, in place of the keys
 - The repo has folders now: Ink is in `ink/`, the sample app in `gallery/`. Inside an app nothing moves. Run `ufbt launch` from `gallery/`
-- The installer finds releases in both places, so apps on 1.0.0 can update
+- The installer can also read 1.0.0, which had its files at the top of the repo, so apps on 1.0.0 can update
 - The PC renderer has `canvas_draw_xbm`
 
 ## 1.0.0 - 2026-12-23

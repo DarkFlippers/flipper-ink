@@ -10,7 +10,7 @@ The screens stock Flipper modules don't have, for apps that draw their own: two 
 | <img src="docs/img/wire.png" width="256" alt="wire"> | <img src="docs/img/scanner.png" width="256" alt="scanner"> | <img src="docs/img/list.png" width="256" alt="list"> |
 | <img src="docs/img/dallas.png" width="256" alt="dallas"> | <img src="docs/img/pause.png" width="256" alt="pause"> | <img src="docs/img/trace.png" width="256" alt="trace"> |
 
-**Docs:** [all 19 screens](docs/screens.md), [rules](docs/rules.md), [redesigns of real apps](docs/redesigns.md), [for coding agents](AGENTS.md)
+**Docs:** [all screens](docs/screens.md), [rules](docs/rules.md), [redesigns of real apps](docs/redesigns.md), [for coding agents](AGENTS.md)
 
 ## Add it to an app
 
@@ -68,7 +68,7 @@ Ink's parts are ready-made, but a screen can mix them with your own drawing. Two
 
 - **`ink_verdict_text`** is the text of a result without its badge, so a picture or an animation of yours goes beside it.
 
-| | | |
+| Own icons, a tab and a status line | Two-line rows | An animation beside the text |
 |---|---|---|
 | <img src="docs/img/icons.png" width="256" alt="icons"> | <img src="docs/img/accounts.png" width="256" alt="accounts"> | <img src="docs/img/art.png" width="256" alt="art"> |
 
