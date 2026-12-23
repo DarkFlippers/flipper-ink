@@ -1,0 +1,7 @@
+dist/
+host/out/
+.vscode/
+.sconsign.dblite
+# The audit report holds other apps' screenshots, which this license doesn't cover
+docs/index.html
+__pycache__/

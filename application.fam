@@ -1,0 +1,14 @@
+App(
+    appid="ink_gallery",
+    name="Ink Gallery",
+    apptype=FlipperAppType.EXTERNAL,
+    targets=["f7"],
+    entry_point="ink_gallery_app",
+    sources=["*.c", "!host"],
+    requires=["gui"],
+    stack_size=2 * 1024,
+    fap_category="Tools",
+    fap_author="mishamyte",
+    fap_version="1.0",
+    fap_description="Every Ink pattern on the real screen. Up and Down change the screen.",
+)

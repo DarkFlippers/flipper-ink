@@ -1,0 +1,77 @@
+# Ink
+
+The screens stock Flipper modules don't have, for apps that draw their own: `ink.c` + `ink.h`, no assets, no allocation. The calls only draw on a `Canvas`, so they work in a `View` and in a bare `ViewPort`.
+
+**Keep the stock modules where they fit.** Menus, settings, text input, file lists and plain yes/no questions belong to `Submenu`, `VariableItemList`, the inputs, the file browser and `DialogEx`. Use Ink for big readings, results, wiring, progress, pause menus, dense lists and holds.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/verdict.png" width="256" alt="verdict"> | <img src="docs/img/gps.png" width="256" alt="gps"> | <img src="docs/img/hold.gif" width="256" alt="hold"> |
+| <img src="docs/img/wire.png" width="256" alt="wire"> | <img src="docs/img/scanner.png" width="256" alt="scanner"> | <img src="docs/img/list.png" width="256" alt="list"> |
+| <img src="docs/img/dallas.png" width="256" alt="dallas"> | <img src="docs/img/pause.png" width="256" alt="pause"> | <img src="docs/img/trace.png" width="256" alt="trace"> |
+
+**Docs:** [all 16 screens](docs/screens.md), [rules](docs/rules.md), [redesigns of real apps](docs/redesigns.md), [for coding agents](AGENTS.md)
+
+## Add it to an app
+
+```sh
+git clone https://github.com/DarkFlippers/flipper-ink
+cd flipper-ink
+git checkout v1.0.0   # the newest tag
+python tools/install.py path/to/your/app
+```
+
+This puts `ink.c` and `ink.h` in the app's `ink/` folder, where `ufbt` finds them. Then `#include "ink/ink.h"`.
+
+To update, run `git fetch --tags`, check out the new tag and run the installer again. It stops if your copy was edited.
+
+**Using a coding agent?** Give it this:
+
+> Read https://github.com/DarkFlippers/flipper-ink/blob/main/AGENTS.md and follow it. Use Ink for the screens this app draws itself.
+
+## Keys
+
+> OK picks and runs. Right agrees to a risk. Left or Back gets you out.
+
+| Screen | Left | OK | Right |
+|---|---|---|---|
+| Menu | - | opens the row, even "Delete" | - |
+| Question about a risk | Cancel | nothing | Delete, Write, Forget |
+| Result or running | Back | the main action: Again, Stop | More |
+
+More in [rules](docs/rules.md), with pictures.
+
+## Hold for a big loss
+
+Go by harm, not by count. **Press** Right for one file or record. **Hold** Right once for many files, a folder, a whole card, or a chip write that can't be reversed. Never hold per file, and don't make the hold longer for more files: show the count and size.
+
+```c
+if(event->key == InputKeyRight && event->type == InputTypePress) ink_hold_set(&hold, true, furi_get_tick());
+if(event->key == InputKeyRight && event->type == InputTypeRelease) ink_hold_set(&hold, false, 0);
+// when the question opens or closes, so an old press can't count
+ink_hold_set(&hold, false, 0);
+// on a timer, about 20 times a second
+float progress = ink_hold_progress(&hold, furi_get_tick());
+if(progress >= 1.f) { ink_hold_set(&hold, false, 0); /* delete */ }
+```
+
+## See it
+
+- On a Flipper: `ufbt launch` runs Ink Gallery. Up and Down change the screen, OK pauses. On "Delete folder?" hold Right; nothing is deleted.
+- On a PC: `sh host/build.sh` renders every screen with the firmware's own u8g2 and fonts. It fails on text that is cut, overlapping, off screen or over graphics, and stresses the calls with empty and very long text. Needs gcc and a firmware checkout (`FW=`). `python host/png.py host/out` makes a contact sheet, and needs Pillow. For your own app's screens, see "Look at an app's screens on a PC" in `AGENTS.md`.
+
+`screens.c` uses sample data.
+
+## Versions
+
+Ink follows [SemVer](https://semver.org). The git tag is `v` plus `INK_VERSION`, for example `v1.0.0`; the installer depends on it.
+
+| Part | Raised when |
+|---|---|
+| Major | a call or type is changed (including a new struct field), an enum value is changed or removed, a key changes meaning, or the header, body or keys move |
+| Minor | a call or an enum value is added (always last, so give a `switch` a `default`), or an existing part looks different in the same space |
+| Patch | a bug is fixed |
+
+Apps carry their own copy, so a release changes nothing until an app updates and is rebuilt. To hear about releases, use **Watch > Custom > Releases** on GitHub.
+
+MIT license. The full text is at the end of `ink.c`, so copying the two files is enough.
