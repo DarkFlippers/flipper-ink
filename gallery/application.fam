@@ -7,7 +7,7 @@ App(
     sources=["*.c"],
     requires=["gui"],
     stack_size=2 * 1024,
-    fap_category="Tools",
+    fap_category="Examples",
     fap_author="mishamyte",
     fap_version="1.1",
     fap_description="Every Ink pattern on the real screen. Up and Down change the screen.",
