@@ -1,7 +1,7 @@
 // Renders every screen with the firmware's own u8g2 and fonts, and fails on text that leaves the
 // screen, needs a glyph the font lacks, is cut short, or shares pixels with other text or graphics;
 // on graphics off the screen; and on calls that don't do what ink.h says. Usage: render <out dir>
-#include "../screens.h"
+#include "../gallery/screens.h"
 #include <u8g2.h>
 #include <stdio.h>
 #include <stdlib.h>

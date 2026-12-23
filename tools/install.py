@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+SDK = REPO / "ink"
 FILES = ("ink.c", "ink.h")
 
 
@@ -19,11 +20,14 @@ def same(a, b):
 
 def released(ver, name):
     """The file as it was tagged, or None if git can't show it."""
-    try:
-        run = subprocess.run(["git", "-C", REPO, "show", f"v{ver}:{name}"], capture_output=True)
-    except FileNotFoundError:
-        return None
-    return run.stdout if run.returncode == 0 else None
+    for path in (f"ink/{name}", name):  # 1.0.0 had the files at the top of the repo
+        try:
+            run = subprocess.run(["git", "-C", REPO, "show", f"v{ver}:{path}"], capture_output=True)
+        except FileNotFoundError:
+            return None
+        if run.returncode == 0:
+            return run.stdout
+    return None
 
 
 force = "--force" in sys.argv
@@ -34,7 +38,7 @@ app = Path(args[0])
 if not (app / "application.fam").is_file():
     sys.exit(f"{app} has no application.fam, so it is not an app folder")
 
-new = {name: (REPO / name).read_bytes() for name in FILES}
+new = {name: (SDK / name).read_bytes() for name in FILES}
 new_version = version(new["ink.h"])
 copies = [p for p in app.rglob("ink.h") if version(p.read_bytes())]
 if len(copies) > 1:

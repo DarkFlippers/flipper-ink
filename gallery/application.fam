@@ -4,7 +4,7 @@ App(
     apptype=FlipperAppType.EXTERNAL,
     targets=["f7"],
     entry_point="ink_gallery_app",
-    sources=["*.c", "!host"],
+    sources=["*.c"],
     requires=["gui"],
     stack_size=2 * 1024,
     fap_category="Tools",

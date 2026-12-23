@@ -1,5 +1,5 @@
 #pragma once
-#include "ink.h"
+#include "../ink/ink.h"
 
 #define INK_SCREEN_HOLD_FULL (20) // the phase where the hold screen's bar is full
 
