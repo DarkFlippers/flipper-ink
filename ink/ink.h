@@ -11,8 +11,8 @@
 // Stateless draw calls on a Canvas, so they work the same in a View and in a bare ViewPort.
 //
 // OK picks and runs. Right agrees to a risk. Left or Back gets you out.
-// In your own drawing keep solid black for keys and the focused row. State is a glyph: check, cross
-// or question mark.
+// Your own rows: see ink_focus(). In your own drawing keep solid black for keys and the focused row.
+// State is a glyph: check, cross or question mark.
 //
 // Set the color to black before calls below the header. Calls may change the font, so set yours
 // before drawing your own text. NULL text draws nothing.
@@ -26,7 +26,7 @@
 extern "C" {
 #endif
 
-#define INK_VERSION   "1.0.0"
+#define INK_VERSION   "1.1.0"
 #define INK_W         (128)
 #define INK_H         (64)
 #define INK_RULE_Y    (13) // under the header
@@ -72,6 +72,13 @@ void ink_header(Canvas* canvas, const char* title, const char* info);
 /** The same, with arrows that say Up and Down change info. */
 void ink_header_adjust(Canvas* canvas, const char* title, const char* info);
 
+/** The header of a screen where Right opens a related page: tab names it. Not for a risky action,
+ *  which belongs in ink_keys. NULL tab draws a plain header. */
+void ink_header_tab(Canvas* canvas, const char* title, const char* tab);
+
+/** One line under a rule, in place of the keys: a status or a count. Leaves INK_ROWS_KEYS rows. */
+void ink_footer(Canvas* canvas, const char* text);
+
 /** Bottom row, drawn like the stock buttons. NULL leaves a key out. A risky action goes on right,
  *  with left as the way out and nothing on ok. */
 void ink_keys(Canvas* canvas, const char* left, const char* ok, const char* right);
@@ -101,6 +108,10 @@ void ink_row(
     const char* value,
     bool scrollbar);
 
+/** Mark a row of your own as focused by inverting it, so its text and pictures turn white. Any size
+ *  from 3x3. Draw the row first, in black on empty ground, and call this once, last. */
+void ink_focus(Canvas* canvas, int32_t x, int32_t y, int32_t width, int32_t height);
+
 /** Scrollbar for rows; draws nothing when all fit. */
 void ink_scrollbar(Canvas* canvas, const InkList* list, uint16_t count, uint8_t rows);
 
@@ -129,6 +140,16 @@ void ink_busy(Canvas* canvas, int32_t x, int32_t y, int32_t width, uint32_t phas
 void ink_verdict(
     Canvas* canvas,
     InkGlyph glyph,
+    const char* title,
+    const char* line1,
+    const char* line2);
+
+/** The text of ink_verdict alone, at x and at most width wide. For a picture or an animation of your
+ *  own beside it. */
+void ink_verdict_text(
+    Canvas* canvas,
+    int32_t x,
+    int32_t width,
     const char* title,
     const char* line1,
     const char* line2);

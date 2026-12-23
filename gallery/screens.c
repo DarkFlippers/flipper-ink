@@ -142,6 +142,67 @@ static void s_list(Canvas* c, uint32_t p) {
     }
     ink_scrollbar(c, &list, count, INK_ROWS);
 }
+// An app's own row icons: 9x9, one bit per pixel, two bytes per row. canvas_draw_icon works too
+// clang-format off
+static const uint8_t icon_tag[]  = {0x00, 0, 0x7C, 0, 0x82, 0, 0x8D, 1, 0x8D, 1, 0x82, 0, 0x7C, 0, 0x00, 0, 0x00, 0};
+static const uint8_t icon_scan[] = {0x38, 0, 0x44, 0, 0x82, 0, 0x11, 1, 0x39, 1, 0x11, 1, 0x82, 0, 0x44, 0, 0x38, 0};
+static const uint8_t icon_list[] = {0x00, 0, 0xFD, 1, 0x00, 0, 0x00, 0, 0xFD, 1, 0x00, 0, 0x00, 0, 0xFD, 1, 0x00, 0};
+// clang-format on
+
+// Rows of the app's own: icons Ink doesn't have, and bold labels
+static void s_icons(Canvas* c, uint32_t p) {
+    static const struct {
+        const uint8_t* icon;
+        const char* label;
+        const char* value;
+    } r[] = {
+        {icon_scan, "Scan reader", ""},
+        {icon_tag, "Test tag", "OTP 2"},
+        {icon_list, "Results", "5"}};
+    const uint8_t selected = p / 8 % COUNT_OF(r);
+    ink_header_tab(c, "Filter Scout", "Guide");
+    for(uint8_t i = 0; i < COUNT_OF(r); i++) {
+        const int32_t y = INK_BODY_Y + i * INK_ROW_H;
+        canvas_draw_xbm(c, 3, y + 1, 9, 9, r[i].icon);
+        canvas_set_font(c, FontPrimary);
+        ink_str_fit(c, 16, y + 9, r[i].label, 70);
+        canvas_set_font(c, FontSecondary);
+        canvas_draw_str_aligned(c, 124, y + 9, AlignRight, AlignBottom, r[i].value);
+        if(i == selected) ink_focus(c, 0, y, INK_W, INK_ROW_H);
+    }
+    ink_footer(c, "Last scan: 5 polls, 2 full");
+}
+// Rows of another height: ink_focus takes any
+static void s_accounts(Canvas* c, uint32_t p) {
+    static const char* const r[][2] = {
+        {"example.com", "alex@example.com"}, {"example.org", "work account"}};
+    ink_header(c, "Passkeys", "2 of 7");
+    for(int32_t i = 0; i < 2; i++) {
+        const int32_t y = INK_BODY_Y + i * 18;
+        canvas_set_font(c, FontPrimary);
+        ink_str_fit(c, 4, y + 8, r[i][0], 120);
+        canvas_set_font(c, FontSecondary);
+        ink_str_fit(c, 4, y + 16, r[i][1], 120);
+        if((int32_t)(p / 8 % 2) == i) ink_focus(c, 0, y, INK_W, 18);
+    }
+    ink_footer(c, "PIN is set");
+}
+// A picture of the app's own in place of the badge
+static void s_art(Canvas* c, uint32_t p) {
+    ink_header(c, "Scan reader", "Vizit");
+    canvas_draw_rframe(c, 4, 17, 22, 32, 3);
+    canvas_draw_rframe(c, 8, 21, 14, 7, 1);
+    for(int32_t i = 0; i < 9; i++)
+        canvas_draw_box(c, 9 + i % 3 * 5, 32 + i / 3 * 5, 2, 2);
+    for(int32_t wave = 0; wave < (int32_t)(p / 4 % 4); wave++) {
+        const int32_t x = 31 + wave * 6;
+        canvas_draw_line(c, x, 29 - wave * 2, x + 2, 32 - wave * 2);
+        canvas_draw_line(c, x + 2, 32 - wave * 2, x + 2, 34 + wave * 2);
+        canvas_draw_line(c, x + 2, 34 + wave * 2, x, 37 + wave * 2);
+    }
+    ink_verdict_text(c, 60, 66, "Waiting", "Hold Flipper", "to the reader");
+    ink_keys(c, "Back", "Stop", NULL);
+}
 static void s_pause(Canvas* c, uint32_t p) {
     static const char* const v[4][4] = {
         {"32", "8", "4", "2"}, {"8", "2", "2", ""}, {"4", "", "", ""}, {"", "", "", ""}};
@@ -158,11 +219,8 @@ static void s_pause(Canvas* c, uint32_t p) {
     ink_fact(c, 70, 36, 57, "Best", "748");
     const int32_t top = ink_sheet(c, 84, 42);
     for(int32_t i = 0; i < 3; i++) {
-        const bool on = (int32_t)(p / 8 % 3) == i;
-        if(on) canvas_draw_rbox(c, 25, top + 3 + i * INK_ROW_H, 78, INK_ROW_H, 2);
-        canvas_set_color(c, on ? ColorWhite : ColorBlack);
         canvas_draw_str(c, 29, top + 12 + i * INK_ROW_H, m[i]);
-        canvas_set_color(c, ColorBlack);
+        if((int32_t)(p / 8 % 3) == i) ink_focus(c, 25, top + 3 + i * INK_ROW_H, 78, INK_ROW_H);
     }
 }
 static void s_trace(Canvas* c, uint32_t p) {
@@ -193,5 +251,8 @@ const InkScreen ink_screens[] = {
     {"hold", "Whole folder", s_hold},
     {"pause", "2048", s_pause},
     {"trace", "Geiger", s_trace},
+    {"icons", "Filter Scout", s_icons},
+    {"accounts", "ZeroFIDO", s_accounts},
+    {"art", "Filter Scout", s_art},
 };
 const uint8_t ink_screens_count = COUNT_OF(ink_screens);

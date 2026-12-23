@@ -35,7 +35,7 @@ One reading or one verdict per screen. The rest are small facts, label on the le
 
 <img src="img/list.png" width="384" alt="One focused row, state shown with marks">
 
-A black box looks like a button. Show state with a check, a cross or a question mark. The result badge and the pins on the wiring map are the only other solid shapes.
+A black box looks like a button. Show state with a check, a cross or a question mark. In Ink the result badge, the header tab and the pins on the wiring map are the only other solid shapes. In your own drawing a status mark that can't be selected, like a row of chips, may be filled too.
 
 ## Errors say what to do next
 
@@ -53,7 +53,7 @@ List every value, unit, action and key of the old screen first. All of them must
 |---|---|---|
 | Header | 0-13 | title on the left, one short fact on the right, line at 13 |
 | Body | 15-62 | four 12 px rows, or three above the keys |
-| Keys | 52-63 | drawn like the stock buttons |
+| Keys or footer | 52-63 | keys drawn like the stock buttons, or one line of status |
 
 - Text stays 2 px from the sides.
 - Text that is too long ends in `..`. Shorten it instead: the PC check fails on a cut label.

@@ -1,6 +1,6 @@
 # Ink
 
-The screens stock Flipper modules don't have, for apps that draw their own: `ink.c` + `ink.h`, no assets, no allocation. The calls only draw on a `Canvas`, so they work in a `View` and in a bare `ViewPort`.
+The screens stock Flipper modules don't have, for apps that draw their own: two files in [`ink/`](ink), no assets, no allocation. The calls only draw on a `Canvas`, so they work in a `View` and in a bare `ViewPort`.
 
 **Keep the stock modules where they fit.** Menus, settings, text input, file lists and plain yes/no questions belong to `Submenu`, `VariableItemList`, the inputs, the file browser and `DialogEx`. Use Ink for big readings, results, wiring, progress, pause menus, dense lists and holds.
 
@@ -10,18 +10,18 @@ The screens stock Flipper modules don't have, for apps that draw their own: `ink
 | <img src="docs/img/wire.png" width="256" alt="wire"> | <img src="docs/img/scanner.png" width="256" alt="scanner"> | <img src="docs/img/list.png" width="256" alt="list"> |
 | <img src="docs/img/dallas.png" width="256" alt="dallas"> | <img src="docs/img/pause.png" width="256" alt="pause"> | <img src="docs/img/trace.png" width="256" alt="trace"> |
 
-**Docs:** [all 16 screens](docs/screens.md), [rules](docs/rules.md), [redesigns of real apps](docs/redesigns.md), [for coding agents](AGENTS.md)
+**Docs:** [all 19 screens](docs/screens.md), [rules](docs/rules.md), [redesigns of real apps](docs/redesigns.md), [for coding agents](AGENTS.md)
 
 ## Add it to an app
 
 ```sh
 git clone https://github.com/DarkFlippers/flipper-ink
 cd flipper-ink
-git checkout v1.0.0   # the newest tag
+git checkout v1.1.0   # the newest tag
 python tools/install.py path/to/your/app
 ```
 
-This puts `ink.c` and `ink.h` in the app's `ink/` folder, where `ufbt` finds them. Then `#include "ink/ink.h"`.
+This copies [`ink/`](ink) into the app, where `ufbt` finds it. Then `#include "ink/ink.h"`.
 
 To update, run `git fetch --tags`, check out the new tag and run the installer again. It stops if your copy was edited.
 
@@ -31,7 +31,7 @@ To update, run `git fetch --tags`, check out the new tag and run the installer a
 
 ## Calls
 
-[`ink.h`](ink.h) documents every call. This draws a whole result screen:
+[`ink.h`](ink/ink.h) documents every call. This draws a whole result screen:
 
 ```c
 ink_header(canvas, "Dallas Tester", "24 reads");
@@ -43,20 +43,42 @@ ink_check(canvas, 75, 62, InkGlyphCheck, "CRC ok");
 
 | For | Calls |
 |---|---|
-| Top and bottom of the screen | `ink_header`, `ink_header_adjust`, `ink_keys` |
+| Top and bottom of the screen | `ink_header`, `ink_header_adjust`, `ink_header_tab`, `ink_keys`, `ink_footer` |
 | Values | `ink_reading`, `ink_fact`, `ink_gauge`, `ink_trace` |
-| Results and progress | `ink_verdict`, `ink_check`, `ink_busy` |
-| Lists | `ink_list_move`, `ink_row`, `ink_scrollbar` |
+| Results and progress | `ink_verdict`, `ink_verdict_text`, `ink_check`, `ink_busy` |
+| Lists | `ink_list_move`, `ink_row`, `ink_focus`, `ink_scrollbar` |
 | Hold for a big loss | `ink_hold_set`, `ink_hold_progress`, `ink_keys_hold` |
 | Wiring | `ink_wire`, `ink_wire_all` |
 | Building blocks | `ink_sheet`, `ink_glyph`, `ink_str_fit` |
 
-[`screens.c`](screens.c) has a working example of each pattern with sample data, and [screens](docs/screens.md) shows how they look.
+[`gallery/screens.c`](gallery/screens.c) has a working example of each pattern with sample data, and [screens](docs/screens.md) shows how they look.
+
+## Make it yours
+
+Ink's parts are ready-made, but a screen can mix them with your own drawing. Two calls are made for that:
+
+- **`ink_focus`** marks any row of yours as selected. Draw the row in black, with your own icons, fonts and height, then invert it:
+
+  ```c
+  canvas_draw_icon(canvas, 3, y + 1, &I_tag_9x9);
+  canvas_set_font(canvas, FontPrimary);
+  ink_str_fit(canvas, 16, y + 9, "Test tag", 80);
+  if(selected) ink_focus(canvas, 0, y, INK_W, INK_ROW_H);
+  ```
+
+- **`ink_verdict_text`** is the text of a result without its badge, so a picture or an animation of yours goes beside it.
+
+| | | |
+|---|---|---|
+| <img src="docs/img/icons.png" width="256" alt="icons"> | <img src="docs/img/accounts.png" width="256" alt="accounts"> | <img src="docs/img/art.png" width="256" alt="art"> |
+
+Keep your own parts in your own files, never in the app's copy of `ink/`: updates replace it. When a second app needs the same part, suggest it here and it can move into Ink.
 
 ## Apps that use Ink
 
 - [Dallas Tester](https://github.com/DarkFlippers/flipper-dallas-tester): the result and "Bus low" screens. The drawing is all in [`dallas_test_draw.c`](https://github.com/DarkFlippers/flipper-dallas-tester/blob/main/dallas_test_draw.c).
 - [Varta](https://github.com/DarkFlippers/varta): the Read and Check Reader results, 16 outcomes on one screen. The drawing is in [`varta_result_draw.c`](https://github.com/DarkFlippers/varta/blob/main/varta_result_draw.c), and [`varta_result_view.c`](https://github.com/DarkFlippers/varta/blob/main/varta_result_view.c) shows how to put it in a `View` and handle the keys.
+- [GPS](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/gps_nmea_uart): the live reading, and what is wrong when there is none. The drawing is in [`gps_draw.c`](https://github.com/xMasterX/all-the-plugins/blob/dev/base_pack/gps_nmea_uart/gps_draw.c).
 - [Sniffer Card](https://github.com/DarkFlippers/super-sniffer-card): the read, UID write and save results. [`sniffer_card_result_draw.c`](https://github.com/DarkFlippers/super-sniffer-card/blob/main/sniffer_card_result_draw.c) draws a verdict or a scrolling list of rows on the same screen.
 
 ## Keys
@@ -65,7 +87,7 @@ ink_check(canvas, 75, 62, InkGlyphCheck, "CRC ok");
 
 | Screen | Left | OK | Right |
 |---|---|---|---|
-| Menu | - | opens the row, even "Delete" | - |
+| Menu | - | opens the row, even "Delete" | the page its header tab names, if any |
 | Question about a risk | Cancel | nothing | Delete, Write, Forget |
 | Result or running | Back | the main action: Again, Stop | More |
 
@@ -87,8 +109,18 @@ if(progress >= 1.f) { ink_hold_set(&hold, false, 0); /* delete */ }
 
 ## See it
 
-- On a Flipper: `ufbt launch` runs Ink Gallery. Up and Down change the screen, OK pauses. On "Delete folder?" hold Right; nothing is deleted.
+- On a Flipper: `cd gallery`, then `ufbt launch` runs Ink Gallery, the sample app. Up and Down change the screen, OK pauses. On "Delete folder?" hold Right; nothing is deleted.
 - On a PC: `sh host/build.sh` renders every screen with the firmware's own u8g2 and fonts. It fails on text that is cut, overlapping, off screen or over graphics, and stresses the calls with empty and very long text. Needs gcc and a firmware checkout (`FW=`). `python host/png.py host/out` makes a contact sheet, and needs Pillow. For your own app's screens, see "Look at an app's screens on a PC" in `AGENTS.md`.
+
+## What is where
+
+| Folder | What it is |
+|---|---|
+| [`ink/`](ink) | Ink itself: the only folder an app needs |
+| [`gallery/`](gallery) | the sample app, with every screen |
+| [`host/`](host) | the PC renderer and its checks |
+| [`tools/`](tools) | the installer |
+| [`docs/`](docs) | screens, rules and redesigns |
 
 ## Versions
 

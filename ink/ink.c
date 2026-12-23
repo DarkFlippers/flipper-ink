@@ -90,6 +90,37 @@ void ink_header_adjust(Canvas* canvas, const char* title, const char* info) {
     ink_header_draw(canvas, title, info, true);
 }
 
+void ink_header_tab(Canvas* canvas, const char* title, const char* tab) {
+    if(!tab || !tab[0]) {
+        ink_header(canvas, title, NULL);
+        return;
+    }
+    ink_header(canvas, NULL, NULL);
+    canvas_set_font(canvas, FontSecondary);
+    const int32_t text = ink_min(canvas_string_width(canvas, tab), INK_W / 2);
+    // 4 px, the text, 3 px, the 4 px arrow, 3 px
+    const int32_t x = INK_W - text - 14;
+    // It hangs from the top right corner, so only its left side is round
+    canvas_draw_rbox(canvas, x, 0, text + 14, INK_RULE_Y + 1, 3);
+    canvas_draw_box(canvas, x + 3, 0, text + 11, INK_RULE_Y + 1);
+    canvas_set_color(canvas, ColorWhite);
+    ink_str_fit(canvas, x + 4, 10, tab, text);
+    ink_arrow(canvas, INK_W - 7, 3, 4, InkArrowRight);
+    canvas_set_color(canvas, ColorBlack);
+    canvas_set_font(canvas, FontPrimary);
+    ink_str_fit(canvas, 2, 11, title, x - 6);
+}
+
+void ink_footer(Canvas* canvas, const char* text) {
+    if(!text || !text[0]) return;
+    canvas_set_color(canvas, ColorBlack);
+    canvas_set_font(canvas, FontSecondary);
+    canvas_draw_box(canvas, 0, INK_KEYS_Y, INK_W, 1);
+    // A width counts the blank column after the last letter, and that one may be off the screen
+    const int32_t width = ink_min(canvas_string_width(canvas, text), INK_W + 1);
+    ink_str_fit(canvas, INK_W / 2 - width / 2, INK_H - 3, text, width);
+}
+
 // The stock buttons' shape: 12 px high, with a sloped side of 3 px away from the screen edge
 #define INK_KEY_H     (INK_H - INK_KEYS_Y)
 #define INK_KEY_SLOPE (3)
@@ -214,6 +245,16 @@ void ink_list_move(InkList* list, int32_t delta, uint16_t count, uint8_t rows) {
     list->offset = offset;
 }
 
+void ink_focus(Canvas* canvas, int32_t x, int32_t y, int32_t width, int32_t height) {
+    if(width < 3 || height < 3) return;
+    // Parts that don't overlap: a pixel inverted twice is back where it was
+    canvas_set_color(canvas, ColorXOR);
+    canvas_draw_box(canvas, x + 1, y, width - 2, 1);
+    canvas_draw_box(canvas, x, y + 1, width, height - 2);
+    canvas_draw_box(canvas, x + 1, y + height - 1, width - 2, 1);
+    canvas_set_color(canvas, ColorBlack);
+}
+
 void ink_row(
     Canvas* canvas,
     uint8_t slot,
@@ -308,6 +349,20 @@ void ink_busy(Canvas* canvas, int32_t x, int32_t y, int32_t width, uint32_t phas
     }
 }
 
+void ink_verdict_text(
+    Canvas* canvas,
+    int32_t x,
+    int32_t width,
+    const char* title,
+    const char* line1,
+    const char* line2) {
+    canvas_set_font(canvas, FontPrimary);
+    ink_str_fit(canvas, x, 26, title, width);
+    canvas_set_font(canvas, FontSecondary);
+    ink_str_fit(canvas, x, 37, line1, width);
+    ink_str_fit(canvas, x, 47, line2, width);
+}
+
 void ink_verdict(
     Canvas* canvas,
     InkGlyph glyph,
@@ -324,11 +379,7 @@ void ink_verdict(
         ink_glyph(canvas, 7, 28, glyph);
         canvas_set_color(canvas, ColorBlack);
     }
-    canvas_set_font(canvas, FontPrimary);
-    ink_str_fit(canvas, 27, 26, title, INK_W - 28);
-    canvas_set_font(canvas, FontSecondary);
-    ink_str_fit(canvas, 27, 37, line1, INK_W - 28);
-    ink_str_fit(canvas, 27, 47, line2, INK_W - 28);
+    ink_verdict_text(canvas, 27, INK_W - 28, title, line1, line2);
 }
 
 int32_t ink_check(Canvas* canvas, int32_t x, int32_t base, InkGlyph glyph, const char* label) {

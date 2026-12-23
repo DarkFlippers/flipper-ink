@@ -164,6 +164,11 @@ void canvas_draw_disc(Canvas* c, int32_t x, int32_t y, size_t r) {
     u8g2_DrawDisc(&c->fb, x, y, r, U8G2_DRAW_ALL);
     after();
 }
+void canvas_draw_xbm(Canvas* c, int32_t x, int32_t y, size_t w, size_t h, const uint8_t* bits) {
+    before(x, y, w, h);
+    u8g2_DrawXBM(&c->fb, x, y, w, h, bits);
+    after();
+}
 
 static void begin(const char* n) {
     if(C.fb.draw_color != ColorBlack) bad("colour left set", "");
@@ -209,6 +214,17 @@ static void stress(void) {
                 ink_row(
                     &C, i, i == 3, i % 2 ? InkGlyphFile : InkGlyphNone, texts[a], texts[b], i % 2);
             expect(pixel(1, 57), "focus");
+            begin("tab");
+            ink_header_tab(&C, texts[a], texts[b]);
+            expect(pixel(127, 1) == (b > 1), "tab only with a name");
+            begin("footer");
+            ink_footer(&C, texts[a]);
+            expect(pixel(0, 52) == (a > 1), "rule only with text");
+            begin("verdict text");
+            ink_verdict_text(&C, 60, 40, texts[a], texts[b], texts[a]);
+            for(int x = 100; x < 128; x++)
+                for(int y = 0; y < 64; y++)
+                    if(pixel(x, y)) expect(0, "stays in its width");
             begin("verdict");
             ink_verdict(&C, InkGlyphCross, texts[a], texts[b], texts[a]);
             for(int k = 0; k < 5; k++) {
@@ -217,6 +233,29 @@ static void stress(void) {
                 blocks((a > 1) + (b > 1) + (k > 1));
             }
         }
+    // Focus inverts exactly its rounded box, whatever the size, and never by halves
+    for(int w = -1; w < 24; w++)
+        for(int h = -1; h < 24; h++) {
+            begin("focus");
+            canvas_draw_dot(&C, 11, 21);
+            ink_focus(&C, 10, 20, w, h);
+            int ok = 1;
+            for(int y = 0; y < 64; y++)
+                for(int x = 0; x < 128; x++) {
+                    const int i = x - 10, j = y - 20;
+                    const int in = w > 2 && h > 2 && i >= 0 && j >= 0 && i < w && j < h &&
+                                   !((i == 0 || i == w - 1) && (j == 0 || j == h - 1));
+                    ok &= pixel(x, y) == (in ^ (x == 11 && y == 21));
+                }
+            expect(ok, "box");
+        }
+    static uint8_t stock[1024];
+    begin("focus shape");
+    canvas_draw_rbox(&C, 0, 15, 123, INK_ROW_H, 2);
+    memcpy(stock, u8g2_GetBufferPtr(&C.fb), 1024);
+    begin("focus shape");
+    ink_focus(&C, 0, 15, 123, INK_ROW_H);
+    expect(!memcmp(stock, u8g2_GetBufferPtr(&C.fb), 1024), "same as the stock rounded box");
     const char* acts[] = {NULL, "Delete", "Format the memory card", "Overwrite the original card"};
     for(int a = 0; a < 4; a++)
         for(int p = -1; p < 4; p++) {
@@ -399,6 +438,10 @@ static void stress(void) {
     ink_keys(&C, "Back", NULL, "Format card now");
     begin("keys whole");
     ink_keys(&C, "OK", "Read again", "OK");
+    begin("footer whole");
+    ink_footer(&C, "Gen1 OTP1? OTP2? MF3 TP? ?"); // 128 px, the widest there can be
+    begin("tab whole");
+    ink_header_tab(&C, "Filter Scout", "Guide");
     // The real flows must fit whole
     begin("keys whole");
     ink_keys(&C, "Cancel", NULL, "Delete");

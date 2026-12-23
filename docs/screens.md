@@ -1,6 +1,6 @@
 # Screens
 
-Every pattern in Ink, drawn by the same code that runs on a Flipper. The data is made up. Each one is a short function in [`screens.c`](../screens.c): copy it and replace the data.
+Every pattern in Ink, drawn by the same code that runs on a Flipper. The data is made up. Each one is a short function in [`gallery/screens.c`](../gallery/screens.c): copy it and replace the data.
 
 See also: [rules](rules.md), [redesigns](redesigns.md).
 
@@ -87,6 +87,38 @@ Name what failed, then what to check. OK tries again.
 Four 12 px rows under a header. Use `Submenu` for menus.
 
 **Calls:** `ink_list_move`, `ink_row`, `ink_scrollbar`
+
+## Your own parts
+
+### `icons`
+
+<img src="img/icons.png" width="384" alt="Filter Scout: rows with the app's own icons, a Guide tab and a status line">
+
+**Use it for:** rows with icons or fonts Ink doesn't have.
+
+Draw each row in black, then `ink_focus` the selected one. The tab names the page Right opens; the line at the bottom is a status, not a key.
+
+**Calls:** `ink_header_tab`, `ink_str_fit`, `ink_focus`, `ink_footer`
+
+### `accounts`
+
+<img src="img/accounts.png" width="384" alt="Passkeys: two-line rows">
+
+**Use it for:** rows with two lines.
+
+`ink_focus` takes any height, here 18 px. Two such rows fit above a footer.
+
+**Calls:** `ink_header`, `ink_str_fit`, `ink_focus`, `ink_footer`
+
+### `art`
+
+<img src="img/art.png" width="384" alt="Scan reader: a drawn reader with waves, Waiting, hold Flipper to the reader">
+
+**Use it for:** a picture or an animation that shows what to do.
+
+The app draws the picture, Ink the text beside it.
+
+**Calls:** `ink_verdict_text`, `ink_keys`
 
 ## Questions
 

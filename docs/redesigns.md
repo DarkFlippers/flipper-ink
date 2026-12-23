@@ -1,6 +1,6 @@
 # Redesigns
 
-What Ink changes in real apps from the [all-the-plugins](https://github.com/xMasterX/all-the-plugins) pack. These are proposals with sample data. Dallas Tester and Varta are rebuilt this way; the others are pictures only. Screenshots of other authors' apps are linked, not copied.
+What Ink changes in real apps from the [all-the-plugins](https://github.com/xMasterX/all-the-plugins) pack. These are proposals with sample data. Dallas Tester, Varta and GPS are rebuilt, and may differ from the picture; the others are pictures only. Screenshots of other authors' apps are linked, not copied.
 
 Ink started with a look at the code of all 394 apps in the pack:
 

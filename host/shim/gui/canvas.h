@@ -35,3 +35,4 @@ void canvas_draw_rbox(Canvas*, int32_t, int32_t, size_t, size_t, size_t);
 void canvas_draw_rframe(Canvas*, int32_t, int32_t, size_t, size_t, size_t);
 void canvas_draw_circle(Canvas*, int32_t, int32_t, size_t);
 void canvas_draw_disc(Canvas*, int32_t, int32_t, size_t);
+void canvas_draw_xbm(Canvas*, int32_t, int32_t, size_t, size_t, const uint8_t*);

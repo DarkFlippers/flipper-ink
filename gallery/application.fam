@@ -9,6 +9,6 @@ App(
     stack_size=2 * 1024,
     fap_category="Tools",
     fap_author="mishamyte",
-    fap_version="1.0",
+    fap_version="1.1",
     fap_description="Every Ink pattern on the real screen. Up and Down change the screen.",
 )
