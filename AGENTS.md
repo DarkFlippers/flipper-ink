@@ -45,7 +45,7 @@ FW=/path/to/firmware SCREENS=/path/to/that_file.c sh host/build.sh
 python host/png.py host/out
 ```
 
-It must end with `0 failures`. Open `host/out/sheet.png` and look at it. The sheet shows one moment of each screen (phase 15), so give every worst case its own entry. Only the calls in `host/shim/gui/canvas.h` exist there: `canvas_draw_xbm` but no `canvas_draw_icon`, no `elements_*`, `View`, timers or storage.
+It must end with `0 failures`. Open `host/out/sheet.png` and look at it. The sheet shows one moment of each screen (phase 15), so give every worst case its own entry. Only the calls in `host/shim/gui/canvas.h` exist there: `canvas_draw_xbm` but no `canvas_draw_icon`, no `elements_*`, `View`, timers or storage. If a screen draws the app's icons, look at it on a Flipper, or give the preview file its own `Icon` type and `canvas_draw_icon`, which draws a frame of the same size.
 
 ### Don't edit the app's copy
 
