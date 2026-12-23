@@ -2,7 +2,7 @@
 
 Ink follows [Semantic Versioning](https://semver.org). See "Versions" in the README for what counts as breaking.
 
-## 1.1.0 - unreleased
+## 1.1.0 - 2026-12-23
 
 For apps that draw parts of their own. Nothing in 1.0.0 changed, so updating is safe.
 
