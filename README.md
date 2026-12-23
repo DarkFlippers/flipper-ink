@@ -80,6 +80,7 @@ Keep your own parts in your own files, never in the app's copy of `ink/`: update
 - [Varta](https://github.com/DarkFlippers/varta): the Read and Check Reader results, 16 outcomes on one screen. The drawing is in [`varta_result_draw.c`](https://github.com/DarkFlippers/varta/blob/main/varta_result_draw.c), and [`varta_result_view.c`](https://github.com/DarkFlippers/varta/blob/main/varta_result_view.c) shows how to put it in a `View` and handle the keys.
 - [GPS](https://github.com/xMasterX/all-the-plugins/tree/dev/base_pack/gps_nmea_uart): the live reading, and what is wrong when there is none. The drawing is in [`gps_draw.c`](https://github.com/xMasterX/all-the-plugins/blob/dev/base_pack/gps_nmea_uart/gps_draw.c).
 - [Sniffer Card](https://github.com/DarkFlippers/super-sniffer-card): the read, UID write and save results. [`sniffer_card_result_draw.c`](https://github.com/DarkFlippers/super-sniffer-card/blob/main/sniffer_card_result_draw.c) draws a verdict or a scrolling list of rows on the same screen.
+- [Filter Scout](https://github.com/DarkFlippers/filter-scout): Ink around an app's own drawings. [`scout_menu.c`](https://github.com/DarkFlippers/filter-scout/blob/main/views/scout_menu.c) has rows with its own icons, a header tab and a status line, and [`scout_scan.c`](https://github.com/DarkFlippers/filter-scout/blob/main/views/scout_scan.c) an animation beside the text.
 
 ## Keys
 
