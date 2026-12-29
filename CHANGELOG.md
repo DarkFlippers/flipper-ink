@@ -2,6 +2,15 @@
 
 Ink follows [Semantic Versioning](https://semver.org). See "Versions" in the README for what counts as breaking.
 
+## 1.2.0 - 2026-12-29
+
+For holds that don't belong on Right. Nothing in 1.1.0 changed, so updating is safe.
+
+- `ink_keys_hold_on`: the hold bar for OK, Up or Down as well. `ink_keys_hold` still draws it for Right
+- New rule: when a normal action comes with a warning, like a write that will leave a part out, hold OK. What deletes, wipes or can't be undone stays on Right
+- The gallery has a "Write?" screen with a hold on OK
+- `ink.h` includes `input/input.h`. A PC preview with its own copy of the headers needs that one too
+
 ## 1.1.0 - 2026-12-23
 
 For apps that draw parts of their own. Nothing in 1.0.0 changed, so updating is safe.

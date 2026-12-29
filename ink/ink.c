@@ -133,6 +133,12 @@ static void ink_key_slope(Canvas* canvas, int32_t x, int32_t step) {
     }
 }
 
+// The stock mark of the OK key, 7 px across, with its left side at x
+static void ink_key_dot(Canvas* canvas, int32_t x) {
+    canvas_draw_circle(canvas, x + 3, INK_H - 7, 3);
+    canvas_draw_box(canvas, x + 2, INK_H - 8, 3, 3);
+}
+
 static void ink_key_left(Canvas* canvas, const char* text, int32_t width) {
     canvas_draw_box(canvas, 0, INK_KEYS_Y, width + INK_KEY_PAD, INK_KEY_H);
     ink_key_slope(canvas, width + INK_KEY_PAD, 1);
@@ -192,14 +198,17 @@ void ink_keys(Canvas* canvas, const char* left, const char* ok, const char* righ
         ink_key_slope(canvas, x - 1, -1);
         ink_key_slope(canvas, x + box, 1);
         canvas_set_color(canvas, ColorWhite);
-        canvas_draw_circle(canvas, x + 4, INK_H - 7, 3);
-        canvas_draw_box(canvas, x + 3, INK_H - 8, 3, 3);
+        ink_key_dot(canvas, x + 1);
         ink_str_fit(canvas, x + 11, INK_H - 3, ok, width[1]);
         canvas_set_color(canvas, ColorBlack);
     }
 }
 
 void ink_keys_hold(Canvas* canvas, const char* action, float progress) {
+    ink_keys_hold_on(canvas, InputKeyRight, action, progress);
+}
+
+void ink_keys_hold_on(Canvas* canvas, InputKey key, const char* action, float progress) {
     char text[32];
     snprintf(text, sizeof(text), "Hold: %s", action ? action : "");
     canvas_set_color(canvas, ColorBlack);
@@ -209,8 +218,16 @@ void ink_keys_hold(Canvas* canvas, const char* action, float progress) {
     const int32_t x = cancel + INK_KEY_PAD + INK_KEY_SLOPE + 2;
     const int32_t width = INK_W - x;
     canvas_draw_frame(canvas, x, INK_KEYS_Y, width, INK_KEY_H);
-    ink_str_fit(canvas, x + 4, INK_H - 3, text, width - 15);
-    ink_arrow(canvas, INK_W - 7, INK_H - 10, 4, InkArrowRight);
+    // Like on the stock buttons: Right's arrow ends the label, any other mark starts it
+    if(key == InputKeyRight) {
+        ink_str_fit(canvas, x + 4, INK_H - 3, text, width - 15);
+        ink_arrow(canvas, INK_W - 7, INK_H - 10, 4, InkArrowRight);
+    } else {
+        ink_str_fit(canvas, x + 14, INK_H - 3, text, width - 17);
+        if(key == InputKeyOk) ink_key_dot(canvas, x + 4);
+        if(key == InputKeyUp) ink_arrow(canvas, x + 4, INK_H - 9, 4, InkArrowUp);
+        if(key == InputKeyDown) ink_arrow(canvas, x + 4, INK_H - 9, 4, InkArrowDown);
+    }
     // XOR keeps the label readable on both sides of the moving edge
     const int32_t fill = (int32_t)(ink_clamp(progress) * (width - 2));
     canvas_set_color(canvas, ColorXOR);

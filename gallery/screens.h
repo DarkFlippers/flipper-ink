@@ -1,7 +1,8 @@
 #pragma once
 #include "../ink/ink.h"
 
-#define INK_SCREEN_HOLD_FULL (20) // the phase where the hold screen's bar is full
+#define INK_SCREEN_HOLD_FULL   (20) // the phase where the bar of a hold screen is full
+#define INK_SCREEN_HOLD_OK_KEY InputKeyOk // one name for the label and the handler of "hold_ok"
 
 typedef struct {
     const char* id;

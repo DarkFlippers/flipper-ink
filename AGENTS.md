@@ -14,8 +14,9 @@ Ink is two C files, `ink/ink.c` and `ink/ink.h`, that draw the Flipper Zero scre
 ### Rules
 
 - **OK picks and runs. Right agrees to a risk. Left or Back gets you out.**
-- On a risky question use `ink_keys(canvas, "Cancel", NULL, "Delete")`, and ignore OK in the input handler. A menu row still opens with OK, even "Delete".
+- When something will be lost or can't be undone, use `ink_keys(canvas, "Cancel", NULL, "Delete")`, and ignore OK in the input handler. A menu row still opens with OK, even "Delete".
 - One file or record: press Right. Many files, a folder, a whole card or a permanent chip write: one hold of Right for the whole batch, with `ink_keys_hold` and `InkHold`. Never one hold per file.
+- An action that runs with OK, but now comes with a warning, like a write that will leave a part out: hold OK, with `ink_keys_hold_on(canvas, InputKeyOk, ...)`. A short press must not run it: act only when `ink_hold_progress` reaches 1. What deletes, wipes or can't be undone stays on Right, warning or not. Use one constant for the key you draw and the key you handle, and never pass Left or Back.
 - Ink only draws. A label does nothing until the app handles that key, so every key you draw needs a handler, and Back must work on every screen.
 - In the app's own drawing, keep solid black for keys and the focused row. Show state with `InkGlyphCheck`, `InkGlyphCross` or `InkGlyphUnknown`. A small status label that can't be selected may be filled too.
 - A tab in the header (`ink_header_tab`) names a page that Right opens. Never put a risky action there.

@@ -121,6 +121,15 @@ static void s_hold(Canvas* c, uint32_t p) {
     ink_verdict(c, InkGlyphUnknown, "subghz/old", "24 files inside", "No way to undo");
     ink_keys_hold(c, "Delete", (p % 24) / (float)INK_SCREEN_HOLD_FULL);
 }
+static void s_hold_ok(Canvas* c, uint32_t p) {
+    ink_header(c, "Write?", "UID 04 5E 21 9A");
+    ink_glyph(c, 2, 17, InkGlyphFile);
+    canvas_set_font(c, FontPrimary);
+    ink_str_fit(c, 15, 26, "office_badge.nfc", 111);
+    ink_check(c, 2, 37, InkGlyphUnknown, "No key for 1 sector");
+    ink_check(c, 2, 48, InkGlyphUnknown, "4 blocks won't be written");
+    ink_keys_hold_on(c, INK_SCREEN_HOLD_OK_KEY, "Write", (p % 24) / (float)INK_SCREEN_HOLD_FULL);
+}
 static void s_list(Canvas* c, uint32_t p) {
     static const struct {
         const char* name;
@@ -258,6 +267,7 @@ const InkScreen ink_screens[] = {
     {"error", "UHF RFID", s_error},
     {"confirm", "Task Tracker", s_confirm},
     {"hold", "Whole folder", s_hold},
+    {"hold_ok", "Write with a warning", s_hold_ok},
     {"pause", "2048", s_pause},
     {"trace", "Geiger", s_trace},
     {"icons", "Filter Scout", s_icons},

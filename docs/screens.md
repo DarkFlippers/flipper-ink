@@ -152,6 +152,16 @@ One hold of 1.2 seconds for the whole batch. Letting go cancels. Show how much w
 
 **Calls:** `ink_verdict`, `ink_keys_hold`, `ink_hold_set`, `ink_hold_progress`
 
+### `hold_ok`
+
+<img src="img/hold_ok.png" width="384" alt="Write? No key for 1 sector, 4 blocks won't be written. Hold OK to write">
+
+**Use it for:** an action that normally runs with OK, when it will leave something out.
+
+Say how much will be missing. A press does nothing, so an extra OK from the screen before can't start it. If something is lost or can't be undone, use `hold` with Right.
+
+**Calls:** `ink_header`, `ink_glyph`, `ink_str_fit`, `ink_check`, `ink_keys_hold_on`, `ink_hold_set`, `ink_hold_progress`
+
 ## Waiting and progress
 
 ### `waiting`

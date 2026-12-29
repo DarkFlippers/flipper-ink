@@ -1,5 +1,5 @@
 // Ink Gallery: Up and Down (or Left and Right) walk the screens, OK pauses the motion, Back leaves.
-// On the hold screen Right is the real thing: keep it down to fill the bar.
+// On a hold screen the key it names is the real thing: keep it down to fill the bar.
 #include "screens.h"
 
 #include <furi.h>
@@ -20,8 +20,12 @@ typedef struct {
     View* view;
 } Gallery;
 
-static bool gallery_is_hold(const GalleryModel* model) {
-    return strcmp(ink_screens[model->screen].id, "hold") == 0;
+// The key that fills the bar on this screen, or InputKeyMAX when there is no bar
+static InputKey gallery_hold_key(const GalleryModel* model) {
+    const char* id = ink_screens[model->screen].id;
+    if(strcmp(id, "hold") == 0) return InputKeyRight;
+    if(strcmp(id, "hold_ok") == 0) return INK_SCREEN_HOLD_OK_KEY;
+    return InputKeyMAX;
 }
 
 static void gallery_draw(Canvas* canvas, void* data) {
@@ -32,20 +36,18 @@ static void gallery_draw(Canvas* canvas, void* data) {
 
 static bool gallery_input(InputEvent* event, void* context) {
     Gallery* gallery = context;
-    if(event->key == InputKeyRight) {
-        bool holding = false;
-        with_view_model(
-            gallery->view,
-            GalleryModel * model,
-            {
-                holding = gallery_is_hold(model);
-                if(holding && (event->type == InputTypePress || event->type == InputTypeRelease)) {
-                    ink_hold_set(&model->hold, event->type == InputTypePress, furi_get_tick());
-                }
-            },
-            holding);
-        if(holding) return true;
-    }
+    bool holding = false;
+    with_view_model(
+        gallery->view,
+        GalleryModel * model,
+        {
+            holding = event->key == gallery_hold_key(model);
+            if(holding && (event->type == InputTypePress || event->type == InputTypeRelease)) {
+                ink_hold_set(&model->hold, event->type == InputTypePress, furi_get_tick());
+            }
+        },
+        holding);
+    if(holding) return true;
     if(event->type != InputTypeShort && event->type != InputTypeRepeat) return false;
     int32_t step = 0;
     if(event->key == InputKeyRight || event->key == InputKeyDown) step = 1;
@@ -74,7 +76,7 @@ static void gallery_tick(void* context) {
         {
             // Redraw only when the picture changes
             const uint32_t before = model->phase;
-            if(gallery_is_hold(model)) {
+            if(gallery_hold_key(model) != InputKeyMAX) {
                 model->phase =
                     ink_hold_progress(&model->hold, furi_get_tick()) * INK_SCREEN_HOLD_FULL;
             } else if(!model->paused) {

@@ -21,12 +21,13 @@
 // above before adding or changing a screen.
 
 #include <gui/canvas.h>
+#include <input/input.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define INK_VERSION   "1.1.0"
+#define INK_VERSION   "1.2.0"
 #define INK_W         (128)
 #define INK_H         (64)
 #define INK_RULE_Y    (13) // under the header
@@ -86,10 +87,16 @@ void ink_keys(Canvas* canvas, const char* left, const char* ok, const char* righ
 /** Bottom row for a big loss: Cancel on Left, and Right held until the bar is full. progress 0..1. */
 void ink_keys_hold(Canvas* canvas, const char* action, float progress);
 
-/** Call on Right's InputTypePress and InputTypeRelease. now_ms is furi_get_tick(). */
+/** The same bar for the key you pass, which must be the one your input handler checks: InputKeyRight,
+ *  InputKeyOk, InputKeyUp or InputKeyDown. Hold OK when it already runs that action and the question
+ *  only warns, like a write that will leave a part out. What deletes, wipes or can't be undone stays on
+ *  Right. Left and Back stay the way out: they, and any other value, draw no mark. */
+void ink_keys_hold_on(Canvas* canvas, InputKey key, const char* action, float progress);
+
+/** Call on the held key's InputTypePress and InputTypeRelease. now_ms is furi_get_tick(). */
 void ink_hold_set(InkHold* hold, bool down, uint32_t now_ms);
 
-/** Progress for ink_keys_hold; once it reaches 1, call ink_hold_set(hold, false, 0) first
+/** Progress for ink_keys_hold and ink_keys_hold_on; once it reaches 1, call ink_hold_set(hold, false, 0) first
  *  and act after that. Reset it the same way whenever the screen opens or closes. */
 float ink_hold_progress(const InkHold* hold, uint32_t now_ms);
 

@@ -264,8 +264,17 @@ static void stress(void) {
         for(int p = -1; p < 4; p++) {
             begin("hold");
             ink_keys_hold(&C, acts[a], p / 2.f);
-            expect(
-                pixel(126, 53) == (p >= 2) && pixel(127, 53) && pixel(60, 53) == (p >= 1), "bar");
+            memcpy(stock, u8g2_GetBufferPtr(&C.fb), 1024);
+            // The same bar on every key, and only Right looks like ink_keys_hold
+            for(int k = 0; k <= InputKeyMAX; k++) {
+                begin("hold on");
+                ink_keys_hold_on(&C, k, acts[a], p / 2.f);
+                expect(
+                    pixel(126, 53) == (p >= 2) && pixel(127, 53) && pixel(60, 53) == (p >= 1),
+                    "bar");
+                const bool same = !memcmp(stock, u8g2_GetBufferPtr(&C.fb), 1024);
+                expect(same == (k == InputKeyRight), "ink_keys_hold is Right");
+            }
         }
     // The bar must keep moving evenly past 255, where an 8-bit counter would jump
     unsigned char before[1024];
@@ -460,10 +469,20 @@ static void stress(void) {
     ink_keys(&C, "Cancel", NULL, "Delete");
     begin("keys whole");
     ink_keys(&C, "Back", "Again", "More");
-    begin("hold whole");
-    ink_keys_hold(&C, "Delete", 0);
-    begin("hold whole");
-    ink_keys_hold(&C, "Format", 0);
+    // Down is wide at the top, Up at the bottom, OK is round, Left and Back have no mark
+    for(int k = 0; k <= InputKeyMAX; k++) {
+        begin("hold whole");
+        ink_keys_hold_on(&C, k, "Overwrite", 0);
+        expect(shown("Hold: Overwrite"), "label");
+        // Right's arrow ends the label instead
+        expect(
+            (pixel(121, 54) && pixel(124, 57) && !pixel(124, 54)) == (k == InputKeyRight),
+            "right arrow");
+        if(k == InputKeyRight) continue;
+        expect(pixel(49, 55) == (k == InputKeyDown), "wide top");
+        expect(pixel(49, 58) == (k == InputKeyUp || k == InputKeyOk), "wide bottom");
+        expect(pixel(52, 54) == (k == InputKeyOk), "round");
+    }
     // Every state a list can be in, then any move or shrink: selection visible, no blank rows
     now = "list";
     for(int from = 0; from < 12; from++)

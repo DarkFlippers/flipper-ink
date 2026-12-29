@@ -17,7 +17,7 @@ The screens stock Flipper modules don't have, for apps that draw their own: two 
 ```sh
 git clone https://github.com/DarkFlippers/flipper-ink
 cd flipper-ink
-git checkout v1.1.0   # the newest tag
+git checkout v1.2.0   # the newest tag
 python tools/install.py path/to/your/app
 ```
 
@@ -47,7 +47,7 @@ ink_check(canvas, 75, 62, InkGlyphCheck, "CRC ok");
 | Values | `ink_reading`, `ink_fact`, `ink_gauge`, `ink_trace` |
 | Results and progress | `ink_verdict`, `ink_verdict_text`, `ink_check`, `ink_busy` |
 | Lists | `ink_list_move`, `ink_row`, `ink_focus`, `ink_scrollbar` |
-| Hold for a big loss | `ink_hold_set`, `ink_hold_progress`, `ink_keys_hold` |
+| Hold to confirm | `ink_hold_set`, `ink_hold_progress`, `ink_keys_hold`, `ink_keys_hold_on` |
 | Wiring | `ink_wire`, `ink_wire_all` |
 | Building blocks | `ink_sheet`, `ink_glyph`, `ink_str_fit` |
 
@@ -89,28 +89,34 @@ Keep your own parts in your own files, never in the app's copy of `ink/`: update
 | Screen | Left | OK | Right |
 |---|---|---|---|
 | Menu | - | opens the row, even "Delete" | the page its header tab names, if any |
-| Question about a risk | Cancel | nothing | Delete, Write, Forget |
+| Something is lost or can't be undone | Cancel | nothing | Delete, Wipe, Forget |
+| A normal action with a warning | Cancel | hold: Write | - |
 | Result or running | Back | the main action: Again, Stop | More |
 
 More in [rules](docs/rules.md), with pictures.
 
-## Hold for a big loss
+## Hold to confirm
 
 Go by harm, not by count. **Press** Right for one file or record. **Hold** Right once for many files, a folder, a whole card, or a chip write that can't be reversed. Never hold per file, and don't make the hold longer for more files: show the count and size.
 
+Hold **OK** for a normal action with a warning. `ink_keys_hold` draws the bar for Right, `ink_keys_hold_on` for the key you pass. See [which key to hold](docs/rules.md#which-key-to-hold).
+
 ```c
-if(event->key == InputKeyRight && event->type == InputTypePress) ink_hold_set(&hold, true, furi_get_tick());
-if(event->key == InputKeyRight && event->type == InputTypeRelease) ink_hold_set(&hold, false, 0);
+#define HOLD_KEY InputKeyRight // one name for both, so the label and the handler can't disagree
+// in the draw callback
+ink_keys_hold_on(canvas, HOLD_KEY, "Delete", ink_hold_progress(&hold, furi_get_tick()));
+// in the input callback
+if(event->key == HOLD_KEY && event->type == InputTypePress) ink_hold_set(&hold, true, furi_get_tick());
+if(event->key == HOLD_KEY && event->type == InputTypeRelease) ink_hold_set(&hold, false, 0);
 // when the question opens or closes, so an old press can't count
 ink_hold_set(&hold, false, 0);
-// on a timer, about 20 times a second
-float progress = ink_hold_progress(&hold, furi_get_tick());
-if(progress >= 1.f) { ink_hold_set(&hold, false, 0); /* delete */ }
+// on a timer, about 20 times a second, then redraw
+if(ink_hold_progress(&hold, furi_get_tick()) >= 1.f) { ink_hold_set(&hold, false, 0); /* delete */ }
 ```
 
 ## See it
 
-- On a Flipper: `cd gallery`, then `ufbt launch` runs Ink Gallery, the sample app. Up and Down change the screen, OK pauses. On "Delete folder?" hold Right; nothing is deleted.
+- On a Flipper: `cd gallery`, then `ufbt launch` runs Ink Gallery, the sample app. Up and Down change the screen, OK pauses. On "Delete folder?" hold Right, on "Write?" hold OK; nothing is deleted or written.
 - On a PC: `sh host/build.sh` renders every screen with the firmware's own u8g2 and fonts. It fails on text that is cut, overlapping, off screen or over graphics, and stresses the calls with empty and very long text. Needs gcc and a firmware checkout (`FW=`). `python host/png.py host/out` makes a contact sheet, and needs Pillow. For your own app's screens, see "Look at an app's screens on a PC" in `AGENTS.md`.
 
 ## What is where
